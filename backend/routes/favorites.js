@@ -32,7 +32,11 @@ function createFavoritesRouter({ usersFile, booksFile, readJSON, writeJSON, auth
     const users = readJSON(usersFile);
     const user = users.find(u => u.username === req.user.username);
     if (!user) return res.status(404).json({ message: 'User not found' });
-    const index = user.favorites.indexOf(parseInt(bookId));
+    // Try to find the bookId as both string and number to handle both formats
+    let index = user.favorites.indexOf(bookId);
+    if (index === -1) {
+      index = user.favorites.indexOf(parseInt(bookId));
+    }
     if (index !== -1) {
       user.favorites.splice(index, 1);
       writeJSON(usersFile, users);
