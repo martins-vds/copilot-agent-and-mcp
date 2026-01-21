@@ -111,4 +111,45 @@ describe('Favorites API', () => {
       .send({ bookId: '1' });
     expect(res.statusCode).toBe(401);
   });
+
+  // generated-by-copilot: Tests for DELETE endpoint
+  it('DELETE /api/favorites/:bookId should remove a book from favorites', async () => {
+    const token = getToken('sandra');
+    const users = JSON.parse(fs.readFileSync(usersFile, 'utf-8'));
+    const sandra = users.find(u => u.username === 'sandra');
+    if (sandra.favorites.length === 0) return; // skip if no favorites
+    const favoriteId = sandra.favorites[0];
+    const res = await request(app)
+      .delete(`/api/favorites/${favoriteId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.message).toMatch(/removed/);
+  });
+
+  it('DELETE /api/favorites/:bookId should succeed even if book not in favorites', async () => {
+    const token = getToken('sandra');
+    const books = JSON.parse(fs.readFileSync(booksFile, 'utf-8'));
+    const users = JSON.parse(fs.readFileSync(usersFile, 'utf-8'));
+    const sandra = users.find(u => u.username === 'sandra');
+    const notFav = books.find(b => !sandra.favorites.includes(b.id));
+    if (!notFav) return; // skip if all are favorites
+    const res = await request(app)
+      .delete(`/api/favorites/${notFav.id}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('DELETE /api/favorites/:bookId should fail without auth', async () => {
+    const res = await request(app)
+      .delete('/api/favorites/1');
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('DELETE /api/favorites/:bookId should 404 for non-existent user', async () => {
+    const token = getToken('nouser');
+    const res = await request(app)
+      .delete('/api/favorites/1')
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.statusCode).toBe(404);
+  });
 });

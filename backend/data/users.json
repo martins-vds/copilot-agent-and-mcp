@@ -12,8 +12,14 @@
       "5",
       "16",
       "14",
-      "20",
       "21"
+    ]
+  },
+  {
+    "username": "e2euser125",
+    "password": "e2epass543",
+    "favorites": [
+      "1"
     ]
   }
 ]
